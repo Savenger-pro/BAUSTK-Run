@@ -34,9 +34,9 @@ $('m').onclick=()=>{mute=!mute;$('m').textContent=mute?'🔇':'🔊'};
 /* state */
 let S='menu',nm=localStorage.bn||'',P,O,F,dist,pts,att,pw,hp,inv,cd,nx,spd,sh,dt2,tm=0,b1=0,b2=0,rd=0,kills;
 $('nm').value=nm;
-const top=()=>{try{return JSON.parse(localStorage.bt)||[]}catch(e){return[]}},esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tops=()=>{try{return JSON.parse(localStorage.bt)||[]}catch(e){return[]}},esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const list=T=>T.length?T.map((e,i)=>['🥇','🥈','🥉'][i]+' '+esc(e.n)+' — '+e.s).join('<br>'):'No topper yet — be the first!';
-const draw3=()=>{$('tp').innerHTML='🏆 TOP 3 TOPPERS<br>'+list(top())};draw3();
+const draw3=()=>{$('tp').innerHTML='🏆 TOP 3 TOPPERS<br>'+list(tops())};draw3();
 const score=()=>Math.floor(dist)+pts*10+kills*5;
 function begin(){P={y:G,vy:0,on:true};O=[];F=[];dist=0;pts=0;att=0;pw=0;hp=3;inv=0;nx=700;spd=340;sh=0;kills=0;cd=3.99;S='count';$('menu').classList.remove('on');$('ov').classList.remove('on')}
 function start(){const v=$('nm').value.trim();if(!v){$('nm').classList.remove('sh');void $('nm').offsetWidth;$('nm').classList.add('sh');$('nm').placeholder='Please enter your name first!';return}
@@ -52,7 +52,7 @@ if(r<.2)t='att';else if(r<.28)t=hp<3?'red':'att';else if(r<.38)t='blk';else{cons
 const d=T[t],fl=d.c&&t!='blk'?0:t=='att'?25+R()*110:20+R()*45;O.push({t,x:W+60,w:d.w,h:d.h,c:d.c||0,y:G-d.h-fl})}
 function burst(o,c){for(let i=0;i<16;i++)F.push({x:o.x+o.w/2,y:o.y+o.h/2,vx:(R()-.5)*700,vy:(R()-.8)*600,l:.7,c})}
 function hurt(o){hp-=o.c;inv=1.3;sh=.3;beep(120,.35,'sawtooth',.09);burst(o,'#f33');if(hp<=0){hp=0;S='dead';dt2=1.2;beep(90,.8,'sawtooth',.1)}}
-function finish(){const sc=score();let L=top();const r=L.filter(e=>e.s>=sc).length;let m='';
+function finish(){const sc=score();let L=tops();const r=L.filter(e=>e.s>=sc).length;let m='';
 if(r<3){m=r>=L.length?(r?'YOU MADE IT INTO THE TOP 3!':'YOU ARE THE 1ST TOPPER!'):'CONGRATULATIONS! YOU BEAT THE '+['1ST','2ND','3RD'][r]+' TOPPER!';L.splice(r,0,{n:nm,s:sc});L=L.slice(0,3);localStorage.bt=JSON.stringify(L)}
 $('ys').textContent=nm+' — Your score: '+sc;$('cg').textContent=m;$('tp2').innerHTML='🏆 TOP 3 TOPPERS<br>'+list(L);$('ov').classList.add('on');S='over';if(m)[0,.15,.3,.45].forEach((d,i)=>beep(523*[1,1.25,1.5,2][i],.25,'square',.06,d))}
 function upd(d){tm+=d;
@@ -89,7 +89,7 @@ x.textAlign='left';x.font='46px sans-serif';for(let i=0;i<3;i++){x.fillStyle=i<h
 x.font='24px C1,sans-serif';x.lineWidth=4;x.strokeStyle='#123';x.fillStyle='#fff';const t1=nm+'  Score: '+score();x.textAlign='right';x.strokeText(t1,1170,45);x.fillText(t1,1170,45);
 x.textAlign='left';x.fillStyle='#0008';x.fillRect(20,76,260,22);x.fillStyle='#2ecc71';x.fillRect(22,78,pw>0?256*pw/8:25.6*att,18);if(pw>0)x.fillStyle='#ffd400';
 x.fillStyle='#fff';x.font='18px C1,sans-serif';x.strokeText(pw>0?'⚡ POWER '+Math.ceil(pw)+'s':'ATTENDANCE '+att+'/10',24,118);x.fillText(pw>0?'⚡ POWER '+Math.ceil(pw)+'s':'ATTENDANCE '+att+'/10',24,118);
-if(S=='count'){x.fillStyle='#0006';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#fff';x.font='220px C1,sans-serif';x.fillText(Math.ceil(cd),W/2,380);x.font='30px C1,sans-serif';top().forEach((e,i)=>x.fillText(['🥇','🥈','🥉'][i]+' '+e.n+' — '+e.s,W/2,470+i*42));x.fillText(top().length?'':'Be the first topper!',W/2,470)}
+if(S=='count'){x.fillStyle='#0006';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#fff';x.font='220px C1,sans-serif';x.fillText(Math.ceil(cd),W/2,380);x.font='30px C1,sans-serif';tops().forEach((e,i)=>x.fillText(['🥇','🥈','🥉'][i]+' '+e.n+' — '+e.s,W/2,470+i*42));x.fillText(tops().length?'':'Be the first topper!',W/2,470)}
 x.restore()}
 P={y:G,vy:0,on:true};O=[];F=[];dist=0;pts=0;att=0;pw=0;hp=3;inv=0;kills=0;cd=0;sh=0;
 let lt=0;(function L(t){const d=Math.min(.05,(t-lt)/1000||0);lt=t;upd(d);render();requestAnimationFrame(L)})(0);
