@@ -54,10 +54,20 @@ $('rt').onclick=begin;$('qt').onclick=()=>{S='menu';$('ov').classList.remove('on
 function jump(){if(S=='play'&&P.on){P.vy=-1150;P.on=false;beep(520,.12)}}
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();jump()}});
 cv.addEventListener('pointerdown',jump);
-const T={car:{w:205,h:80,c:1},ct:{w:70,h:62,c:1},mid:{w:80,h:100,c:1},fin:{w:100,h:125,c:2},att:{w:52,h:52},red:{w:56,h:50},blk:{w:56,h:50,c:1}};
+const T={rick:{w:150,h:105,c:1},cng:{w:175,h:105,c:1},car:{w:205,h:80,c:1},ct:{w:70,h:62,c:1},mid:{w:80,h:100,c:1},fin:{w:100,h:125,c:2},att:{w:52,h:52},red:{w:56,h:50},blk:{w:56,h:50,c:1}};
+function speak(){if(mute||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance('ওই মামা সাইডে'),v=speechSynthesis.getVoices().find(v=>/^bn/i.test(v.lang));u.lang='bn-BD';if(v)u.voice=v;u.rate=1.05;u.pitch=.8;speechSynthesis.speak(u)}catch(e){}}
+function vsound(t){if(t=='rick')[0,.2,.4].forEach(q=>{beep(2093,.3,'sine',.08,q);beep(2637,.3,'sine',.05,q+.02)});else[0,.38].forEach(q=>{beep(392,.26,'sawtooth',.07,q);beep(494,.26,'sawtooth',.06,q)});setTimeout(speak,600)}
+function wheel(a,b,r){x.fillStyle='#111';x.beginPath();x.arc(a,b,r,0,7);x.fill();x.fillStyle='#bbb';x.beginPath();x.arc(a,b,r*.45,0,7);x.fill()}
+function rick(o){const a=o.x,b=o.y;x.strokeStyle='#222';x.lineWidth=4;x.beginPath();x.moveTo(a+24,b+85);x.lineTo(a+55,b+60);x.lineTo(a+118,b+85);x.stroke();wheel(a+24,b+85,19);wheel(a+118,b+85,21);
+x.fillStyle='#d8362f';x.fillRect(a+70,b+50,64,30);x.fillStyle='#ffd23f';x.fillRect(a+70,b+74,64,6);
+x.fillStyle='#2e9e5b';x.beginPath();x.arc(a+104,b+50,38,Math.PI,0);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.arc(a+104,b+50,24,Math.PI,0);x.fill();x.fillStyle='#d8362f';x.beginPath();x.arc(a+104,b+50,12,Math.PI,0);x.fill();
+x.fillStyle='#f1c8a0';x.beginPath();x.arc(a+52,b+24,9,0,7);x.fill();x.fillStyle='#fff';x.fillRect(a+45,b+33,14,24);x.fillStyle='#124';x.fillRect(a+45,b+56,22,8);x.fillStyle='#222';x.fillRect(a+44,b+14,16,5)}
+function cng(o){const a=o.x,b=o.y;x.fillStyle='#1f6f43';x.beginPath();x.roundRect(a+40,b+4,112,34,10);x.fill();x.fillStyle='#2e9e5b';x.beginPath();x.roundRect(a+10,b+32,160,54,10);x.fill();
+x.fillStyle='#bfe6f5';x.beginPath();x.moveTo(a+14,b+36);x.lineTo(a+46,b+12);x.lineTo(a+60,b+12);x.lineTo(a+60,b+36);x.fill();x.fillRect(a+68,b+14,70,22);
+x.fillStyle='#ffe066';x.beginPath();x.arc(a+16,b+58,6,0,7);x.fill();x.fillStyle='#fff';x.font='20px C1,sans-serif';x.textAlign='center';x.fillText('CNG',a+100,b+66);wheel(a+42,b+88,17);wheel(a+138,b+88,17)}
 function spawn(){const lv=Math.min(1,dist/600),r=R();let t;
-if(r<.2)t='att';else if(r<.28)t=hp<3?'red':'att';else if(r<.38)t='blk';else{const q=R();t=q<.3?'car':q<.55?'ct':q<.55+.15+lv*.1?'mid':'fin'}
-const d=T[t],fl=d.c&&t!='blk'?0:t=='att'?25+R()*110:20+R()*45;O.push({t,x:W+60,w:d.w,h:d.h,c:d.c||0,y:G-d.h-fl})}
+if(r<.2)t='att';else if(r<.28)t=hp<3?'red':'att';else if(r<.38)t='blk';else{const q=R();t=q<.15?'car':q<.33?'rick':q<.5?'cng':q<.68?'ct':q<.8+lv*.08?'mid':'fin'}
+const d=T[t],fl=d.c&&t!='blk'?0:t=='att'?25+R()*110:20+R()*45;O.push({t,v:t=='rick'||t=='cng',x:W+60,w:d.w,h:d.h,c:d.c||0,y:G-d.h-fl})}
 function burst(o,c){for(let i=0;i<16;i++)F.push({x:o.x+o.w/2,y:o.y+o.h/2,vx:(R()-.5)*700,vy:(R()-.8)*600,l:.7,c})}
 function hurt(o){hp-=o.c;inv=1.3;sh=.3;beep(120,.35,'sawtooth',.09);burst(o,'#f33');if(hp<=0){hp=0;S='dead';dt2=1.2;beep(90,.8,'sawtooth',.1)}}
 function finish(){const sc=score();let L=tops();const r=L.filter(e=>e.s>=sc).length;let m='';
@@ -74,7 +84,7 @@ P.vy+=2600*d;P.y+=P.vy*d;if(P.y>=G){P.y=G;P.vy=0;P.on=true}
 nx-=spd*d;if(nx<=0){spawn();nx=500+R()*380+spd*.45}
 O.forEach(o=>o.x-=spd*d);
 const px=205,py=P.y-105;
-for(const o of O){if(o.d)continue;if(px<o.x+o.w&&px+70>o.x&&py<o.y+o.h&&py+97>o.y){
+for(const o of O){if(o.say>0)o.say-=d;if(o.v&&!o.s&&o.x<W-60){o.s=1;o.say=2.4;vsound(o.t)}if(o.d)continue;if(px<o.x+o.w&&px+70>o.x&&py<o.y+o.h&&py+97>o.y){
 if(o.t=='att'){o.d=1;pts++;att++;beep(880,.1,'square',.06);if(att>=10){att=0;pw=8;[0,.1,.2].forEach((q,i)=>beep(660+i*220,.2,'square',.07,q))}}
 else if(o.t=='red'){o.d=1;if(hp<3)hp++;beep(740,.2,'triangle',.08);beep(990,.2,'triangle',.08,.1)}
 else if(pw>0){o.d=1;kills++;burst(o,'#ffd400');beep(220,.15,'sawtooth',.07)}
@@ -102,9 +112,10 @@ function heart(o,c){x.font='62px sans-serif';x.textAlign='center';x.lineWidth=3;
 function render(){x.save();if(sh>0)x.translate((R()-.5)*14,(R()-.5)*14);
 sky();tile(I.tree,b2,BT);tile(I.city,b1,BC);night();
 x.fillStyle='#a89592';x.fillRect(0,G,W,H-G);x.fillStyle='#222';x.fillRect(0,G,W,4);x.fillStyle='#fff';for(let k=-1;k<8;k++)x.fillRect(k*200+rd,G+55,110,10);
-for(const o of O){if(o.t=='car'){if(ok(I.car))x.drawImage(I.car,50,440,1545,600,o.x,o.y,o.w,o.h)}else if(o.t=='ct')card(o,'#f4f1e8','CT','PAPER'),x.fillStyle='#d33',x.fillRect(o.x,o.y,o.w,8);else if(o.t=='mid')card(o,'#e67e22','MID','EXAM');else if(o.t=='fin')card(o,'#8e1b1b','FINAL','EXAM');
+for(const o of O){if(o.t=='car'){if(ok(I.car))x.drawImage(I.car,50,440,1545,600,o.x,o.y,o.w,o.h)}else if(o.t=='ct')card(o,'#f4f1e8','CT','PAPER'),x.fillStyle='#d33',x.fillRect(o.x,o.y,o.w,8);else if(o.t=='rick')rick(o);else if(o.t=='cng')cng(o);else if(o.t=='mid')card(o,'#e67e22','MID','EXAM');else if(o.t=='fin')card(o,'#8e1b1b','FINAL','EXAM');
 else if(o.t=='att'){x.fillStyle='#2ecc71';x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(o.x+26,o.y+26,25,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font='22px C1,sans-serif';x.textAlign='center';x.fillText('ATT',o.x+26,o.y+33)}
 else heart(o,o.t=='red'?'#e11d48':'#111')}
+for(const o of O)if(o.say>0){x.font='24px "Noto Sans Bengali","Nirmala UI",sans-serif';const w=x.measureText('ওই মামা সাইডে!').width+28,bx=o.x+o.w/2-w/2,by=o.y-52;x.fillStyle='#fff';x.strokeStyle='#222';x.lineWidth=3;x.beginPath();x.roundRect(bx,by,w,40,12);x.fill();x.stroke();x.fillStyle='#c0392b';x.textAlign='center';x.fillText('ওই মামা সাইডে!',bx+w/2,by+28)}
 let f=S=='dead'||S=='over'?I.dead:!P.on?I.jump[P.vy<-300?0:P.vy>300?2:1]:I.run[Math.floor(ph)%8],dw=150;
 if(S=='count')f=I.run[0];
 x.save();if(inv>0&&Math.floor(inv*14)%2)x.globalAlpha=.35;if(pw>0){x.shadowColor='#ffd400';x.shadowBlur=35}if(ok(f))x.drawImage(f,145,P.y-dw*.93,dw,dw);x.restore();
